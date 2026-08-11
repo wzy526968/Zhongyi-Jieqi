@@ -1,0 +1,123 @@
+@startuml 节气韵养架构图
+' 节气韵养 · 二十四节气 × 中医养生 × 实时天气
+!theme plain
+skinparam backgroundColor #FAF7F0
+skinparam componentStyle rectangle
+skinparam defaultFontName "PingFang SC"
+skinparam nodeFontSize 13
+skinparam roundcorner 12
+
+top to bottom direction
+
+skinparam rectangle {
+  BackgroundColor #FFFFFF
+  BorderColor #9CA3AF
+  FontColor #1F2937
+}
+skinparam storage {
+  BackgroundColor #FEF3C7
+  BorderColor #D97706
+}
+skinparam frame {
+  BackgroundColor #ECFDF5
+  BorderColor #10B981
+  FontColor #047857
+}
+skinparam database {
+  BackgroundColor #EDE9FE
+  BorderColor #7C3AED
+}
+skinparam actor {
+  BackgroundColor #FDE68A
+}
+
+actor "普通用户" as USER
+actor "认证医生" as DOC
+actor "管理员" as ADMIN
+
+frame "前端 Vue 3 (Vite :5173)" {
+  rectangle "页面层\nHome / Culture / Recommend / Constitution\nKnowledge / Consultation / Community / Profile / Admin" as PAGES
+  rectangle "主题系统\n24 节气色板 + 天气调和\n:root CSS 变量注入" as THEME
+  rectangle "Canvas 粒子\n四季切换 / reduced-motion" as PARTICLE
+  rectangle "Pinia + Vue Router\nRBAC 路由守卫" as STORE
+  rectangle "ECharts\n三候温度对比 / 雷达图" as CHART
+}
+
+frame "API 层 (REST :8080 + STOMP /ws)" {
+  rectangle "REST /api/**\nResult 统一响应\nOpenAPI /swagger-ui" as API
+  rectangle "JWT 过滤器\n解析 token → Authentication" as JWT
+  rectangle "WebSocket\nSTOMP 握手校验 + 通道拦截" as WS
+}
+
+frame "后端 Spring Boot 3.3" {
+  rectangle "auth 登录注册/RBAC" as M_AUTH
+  rectangle "solarterm 节气/三候/日历" as M_TERM
+  rectangle "weather 天气 Provider" as M_WEA
+  rectangle "recommend 三维推荐引擎" as M_REC
+  rectangle "constitution 体质自测" as M_CONS
+  rectangle "knowledge 药材/药膳/检索" as M_KB
+  rectangle "consultation 问诊订单" as M_CON
+  rectangle "prescription 处方+禁忌校验" as M_PRE
+  rectangle "community 医生社区" as M_COM
+  rectangle "usercenter 打卡/中心" as M_USER
+  rectangle "admin 审核/规则器/CRUD" as M_ADMIN
+}
+
+database "MySQL 8.0 (docker:3307)\njieqi_yangyang" as MYSQL {
+  storage "24 表\n用户/节气/城市/体质/\n药材药膳/推荐规则/\n问诊/处方/社区/打卡" as TB
+}
+database "Redis 7 (docker:6379)" as REDIS {
+  storage "节气缓存 24h\n推荐缓存 30min\n天气缓存 60min\n离线消息" as RD
+}
+
+rectangle "和风天气 API\n(可选，Mock 兜底)" as QW
+
+USER -down-> PAGES
+DOC -down-> PAGES
+ADMIN -down-> PAGES
+
+PAGES -right-> THEME
+PAGES -right-> PARTICLE
+PAGES -right-> STORE
+PAGES -right-> CHART
+
+PAGES -down-> API
+API -down-> JWT
+JWT -down-> M_AUTH
+WS -down-> M_CON
+
+M_AUTH -down-> MYSQL
+M_TERM -down-> MYSQL
+M_WEA -down-> MYSQL
+M_REC -down-> MYSQL
+M_CONS -down-> MYSQL
+M_KB -down-> MYSQL
+M_CON -down-> MYSQL
+M_PRE -down-> MYSQL
+M_COM -down-> MYSQL
+M_USER -down-> MYSQL
+M_ADMIN -down-> MYSQL
+
+M_TERM -right-> REDIS
+M_REC -right-> REDIS
+M_WEA -right-> REDIS
+M_CON -right-> REDIS
+
+M_WEA -down-> QW
+
+note right of M_REC
+  节气 × 天气 × 体质 三维匹配
+  term/constitution 双条件 + 天气区间
+  → priority 排序 → 六维分组 → 空组回退
+  结果缓存 recommend:{term}:{city}:{cons}
+end note
+
+note right of M_PRE
+  十八反十九畏
+  药材挂 conflict_groups 组编码
+  tcm_conflict_rule 组配对校验
+  命中 → 400 + 明细 → 医生确认
+  conflict_warnings 留痕
+end note
+
+@enduml

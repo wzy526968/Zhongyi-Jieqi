@@ -1,0 +1,61 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: jieqi-yangyang
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://localhost:3307/jieqi_yangyang?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
+    username: jieqi
+    password: jieqi123
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      database: 0
+  sql:
+    init:
+      mode: always
+      continue-on-error: true
+      schema-locations: classpath:db/schema.sql
+      # 注意：data-rules.sql 由 DataInitializer 空表才填充（规则表无唯一键，重复 seed 会翻倍）
+      data-locations: classpath:db/data.sql,classpath:db/data-kb.sql,classpath:db/data-recipe.sql,classpath:db/data-recipe-ext.sql,classpath:db/data-herb-ext.sql,classpath:db/data-solarterm-ext.sql
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 20MB
+  jackson:
+    date-format: yyyy-MM-dd HH:mm:ss
+    time-zone: Asia/Shanghai
+    default-property-inclusion: non_null
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+  global-config:
+    db-config:
+      id-type: auto
+      logic-delete-field: deleted
+      logic-delete-value: 1
+      logic-not-delete-value: 0
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+  default-flat-param-object: true
+
+app:
+  jwt:
+    secret: jieqi-yangyang-2024-very-long-secret-key-please-change-in-prod-0123456789
+    expire-hours: 72
+  # 天气数据源：sys_config 配了和风 key 自动用真实天气，否则 mock 兜底
+  cors:
+    allowed-origins: http://localhost:5173,http://localhost:5177,http://localhost:5178,http://127.0.0.1:5173,http://127.0.0.1:5177,http://127.0.0.1:5178
+
+logging:
+  level:
+    com.jieqi.yangyang: info

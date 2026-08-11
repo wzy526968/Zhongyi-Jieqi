@@ -1,0 +1,28 @@
+# Java
+backend/target/
+*.class
+*.jar
+*.log
+
+# Node
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+
+# 环境变量（含密钥）
+.env
+*.local
+*.local.yml
+
+# IDE
+.idea/
+*.iml
+.vscode/
+*.swp
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Claude Code 运行时临时文件
+.claude/scheduled_tasks.lock
